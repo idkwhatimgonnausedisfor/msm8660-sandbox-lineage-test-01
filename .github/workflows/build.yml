@@ -25,19 +25,20 @@ jobs:
           git config --global user.email "builder@example.com"
           git config --global user.name "Builder"
           mkdir -p ~/android/lineage && cd ~/android/lineage
-          repo init -u https://github.com/LineageOS/android.git -b lineage-15.1 --depth=1
+          repo init -u https://github.com -b lineage-15.1 --depth=1
           mkdir -p .repo/local_manifests
           cat << 'EOF' > .repo/local_manifests/pyramid.xml
           <?xml version="1.0" encoding="UTF-8"?>
           <manifest>
             <project name="ivanich/android_device_htc_pyramid" path="device/htc/pyramid" remote="github" revision="cm-14.1" />
-            <project name="ivanich/android_device_htc_msm8660-common" path="device/htc/msm8660-common" remote="github" revision="cm-14.1" />
-            <project name="ivanich/senny_kernel-3.4" path="kernel/htc/msm8660" remote="github" revision="cm-14.1" />
           </manifest>
           EOF
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          git clone --depth=1 https://github.com device/htc/msm8660-common
+          git clone --depth=1 https://github.com kernel/htc/msm8660
           rm -rf .repo
           df -h
+
 
       - name: Inspect Device Tree & Apply Initial Oreo Bring-up Flags
         run: |

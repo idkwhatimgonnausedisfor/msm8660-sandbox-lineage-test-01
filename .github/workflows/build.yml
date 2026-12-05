@@ -1,0 +1,52 @@
+name: Build Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Maximize runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get clean
+          df -h
+
+      - name: Install Android build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python-is-python3 openjdk-8-jdk
+          mkdir -p ~/bin
+          curl https://googleapis.com > ~/bin/repo
+          chmod a+x ~/bin/repo
+
+      - name: Sync LineageOS 15.1 & Ivanich Pyramid Trees
+        run: |
+          export PATH=~/bin:$PATH
+          git config --global user.email "builder@example.com"
+          git config --global user.name "Builder"
+          mkdir -p ~/android/lineage && cd ~/android/lineage
+          repo init -u https://github.com -b lineage-15.1 --depth=1 --git-lfs
+          mkdir -p .repo/local_manifests
+          cat << 'EOF' > .repo/local_manifests/pyramid.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <manifest>
+            <project name="ivanich/android_device_htc_pyramid" path="device/htc/pyramid" remote="github" revision="cm-14.1" />
+            <project name="ivanich/android_device_htc_msm8660-common" path="device/htc/msm8660-common" remote="github" revision="cm-14.1" />
+            <project name="ivanich/senny_kernel-3.4" path="kernel/htc/msm8660" remote="github" revision="cm-14.1" />
+          </manifest>
+          EOF
+          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          rm -rf .repo
+          df -h
+
+      - name: Inspect Device Tree & Apply Initial Oreo Bring-up Flags
+        run: |
+          cd ~/android/lineage
+          ls -la device/htc/pyramid
+          ls -la device/htc/msm8660-common
+          ls -la kernel/htc/msm8660
+          grep -rn "BoardConfig" device/htc/

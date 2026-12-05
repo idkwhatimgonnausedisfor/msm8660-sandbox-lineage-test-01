@@ -22,10 +22,11 @@ jobs:
 
       - name: Sync LineageOS 15.1 & Ivanich Pyramid Trees
         run: |
+          GH="https://github.com"
           git config --global user.email "builder@example.com"
           git config --global user.name "Builder"
           mkdir -p ~/android/lineage && cd ~/android/lineage
-          repo init -u https://github.com -b lineage-15.1 --depth=1
+          repo init -u "${GH}/LineageOS/android.git" -b lineage-15.1 --depth=1
           mkdir -p .repo/local_manifests
           cat << 'EOF' > .repo/local_manifests/pyramid.xml
           <?xml version="1.0" encoding="UTF-8"?>
@@ -34,8 +35,8 @@ jobs:
           </manifest>
           EOF
           repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
-          git clone --depth=1 https://github.com device/htc/msm8660-common
-          git clone --depth=1 https://github.com kernel/htc/msm8660
+          git clone --depth=1 "${GH}/ivanich/android_device_htc_msm8660-common.git" device/htc/msm8660-common
+          git clone --depth=1 "${GH}/ivanich/senny_kernel-3.4.git" kernel/htc/msm8660
           rm -rf .repo
           df -h
 

@@ -61,21 +61,13 @@ jobs:
           elif [ -f device/htc/pyramid/cm.mk ]; then
             mv device/htc/pyramid/cm.mk device/htc/pyramid/lineage_pyramid.mk
           fi
-          cat << 'EOF' > device/htc/pyramid/AndroidProducts.mk
-          PRODUCT_MAKEFILES := \
-              $(LOCAL_DIR)/lineage_pyramid.mk
-          EOF
-          echo "add_lunch_combo lineage_pyramid-userdebug" > device/htc/pyramid/vendorsetup.sh
+          printf 'PRODUCT_MAKEFILES := $(LOCAL_DIR)/lineage_pyramid.mk\n' > device/htc/pyramid/AndroidProducts.mk
+          printf 'add_lunch_combo lineage_pyramid-userdebug\n' > device/htc/pyramid/vendorsetup.sh
           sed -i 's/cm_pyramid/lineage_pyramid/g; s|vendor/cm/|vendor/lineage/|g' device/htc/pyramid/lineage_pyramid.mk
           sed -i 's|vendor/cm/|vendor/lineage/|g' device/htc/msm8660-common/msm8660.mk
-          cat << 'EOF' >> device/htc/msm8660-common/BoardConfigCommon.mk
-
-          # Android 8.1 Oreo Non-Treble Bring-up
-          PRODUCT_FULL_TREBLE_OVERRIDE := false
-          TARGET_USES_NON_TREBLE := true
-          BOARD_KERNEL_IMAGE_NAME := zImage
-          TARGET_KERNEL_SOURCE := kernel/htc/msm8660
-          EOF
+          printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nBOARD_KERNEL_IMAGE_NAME := zImage\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\n' >> device/htc/msm8660-common/BoardConfigCommon.mk
+          cat device/htc/pyramid/AndroidProducts.mk
+          cat device/htc/pyramid/lineage_pyramid.mk
 
       - name: Compile Android 8.1 Oreo Bootimage (Kernel + Ramdisk)
         run: |

@@ -81,10 +81,7 @@ jobs:
           TARGET_BOOTANIMATION_HALF_RES := true
           EOF
           sed -i 's/^          //' device/htc/pyramid/lineage_pyramid.mk
-          if [ -d vendor/lineage/products ]; then
-            cp device/htc/pyramid/lineage_pyramid.mk vendor/lineage/products/
-            printf '\nPRODUCT_MAKEFILES += $(LOCAL_DIR)/lineage_pyramid.mk\n' >> vendor/lineage/products/AndroidProducts.mk
-          fi
+          find vendor/lineage -name "AndroidProducts.mk" -exec sh -c 'cp device/htc/pyramid/lineage_pyramid.mk "$(dirname "$1")/" && printf "\nPRODUCT_MAKEFILES += \$(LOCAL_DIR)/lineage_pyramid.mk\n" >> "$1"' _ {} \;
           sed -i 's|vendor/cm/|vendor/lineage/|g' device/htc/msm8660-common/msm8660.mk
           printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nBOARD_KERNEL_IMAGE_NAME := zImage\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\n' >> device/htc/msm8660-common/BoardConfigCommon.mk
 

@@ -56,6 +56,12 @@ jobs:
             cp -r /tmp/vblobs/* vendor/htc/pyramid/
           fi
           (cd device/htc/pyramid && ./setup-makefiles.sh) || true
+          if [ ! -f vendor/htc/pyramid/pyramid-vendor.mk ]; then
+            printf 'PRODUCT_COPY_FILES += \\\n' > vendor/htc/pyramid/pyramid-vendor.mk
+            (cd vendor/htc/pyramid/proprietary && find . -type f | sort | awk '{print "    vendor/htc/pyramid/proprietary/" substr($0,3) ":system/" substr($0,3) " \\"}') >> vendor/htc/pyramid/pyramid-vendor.mk
+            printf '    vendor/htc/pyramid/pyramid-vendor.mk:system/etc/vendor-manifest.txt\n' >> vendor/htc/pyramid/pyramid-vendor.mk
+            touch vendor/htc/pyramid/BoardConfigVendor.mk
+          fi
           rm -f device/htc/pyramid/lineage.mk device/htc/pyramid/cm.mk
           printf 'PRODUCT_MAKEFILES := $(LOCAL_DIR)/lineage_pyramid.mk\n' > device/htc/pyramid/AndroidProducts.mk
           printf 'add_lunch_combo lineage_pyramid-userdebug\n' > device/htc/pyramid/vendorsetup.sh
@@ -87,6 +93,9 @@ jobs:
           cd ~/android/lineage
           export LC_ALL=C
           export USE_CCACHE=1
+          sed -n '220,250p' build/core/product_config.mk
+          ls -la vendor/htc/pyramid/
+          cat device/htc/pyramid/device_pyramid.mk
           source build/envsetup.sh
           lunch lineage_pyramid-userdebug
           mka bootimage -j$(nproc --all)

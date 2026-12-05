@@ -64,10 +64,8 @@ jobs:
           cat << 'EOF' > device/htc/pyramid/AndroidProducts.mk
           PRODUCT_MAKEFILES := \
               $(LOCAL_DIR)/lineage_pyramid.mk
-
-          COMMON_LUNCH_CHOICES := \
-              lineage_pyramid-userdebug
           EOF
+          echo "add_lunch_combo lineage_pyramid-userdebug" > device/htc/pyramid/vendorsetup.sh
           sed -i 's/cm_pyramid/lineage_pyramid/g; s|vendor/cm/|vendor/lineage/|g' device/htc/pyramid/lineage_pyramid.mk
           sed -i 's|vendor/cm/|vendor/lineage/|g' device/htc/msm8660-common/msm8660.mk
           cat << 'EOF' >> device/htc/msm8660-common/BoardConfigCommon.mk

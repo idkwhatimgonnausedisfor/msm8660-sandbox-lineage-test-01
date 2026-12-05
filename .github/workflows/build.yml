@@ -56,11 +56,13 @@ jobs:
             cp -r /tmp/vblobs/* vendor/htc/pyramid/
           fi
           (cd device/htc/pyramid && ./setup-makefiles.sh) || true
-          if [ -f device/htc/pyramid/lineage.mk ]; then
+          if [ -f device/htc/pyramid/cm.mk ]; then
+            mv device/htc/pyramid/cm.mk device/htc/pyramid/lineage_pyramid.mk
+          elif [ -f device/htc/pyramid/lineage.mk ]; then
             mv device/htc/pyramid/lineage.mk device/htc/pyramid/lineage_pyramid.mk
-            sed -i 's/lineage\.mk/lineage_pyramid.mk/g' device/htc/pyramid/AndroidProducts.mk
-            sed -i 's/cm_/lineage_/g' device/htc/pyramid/AndroidProducts.mk device/htc/pyramid/lineage_pyramid.mk
           fi
+          sed -i 's/cm\.mk/lineage_pyramid.mk/g; s/lineage\.mk/lineage_pyramid.mk/g; s/cm_pyramid/lineage_pyramid/g; s|vendor/cm/|vendor/lineage/|g' device/htc/pyramid/AndroidProducts.mk device/htc/pyramid/lineage_pyramid.mk
+          sed -i 's|vendor/cm/|vendor/lineage/|g' device/htc/msm8660-common/msm8660.mk
           cat << 'EOF' >> device/htc/msm8660-common/BoardConfigCommon.mk
 
           # Android 8.1 Oreo Non-Treble Bring-up
@@ -69,6 +71,7 @@ jobs:
           BOARD_KERNEL_IMAGE_NAME := zImage
           TARGET_KERNEL_SOURCE := kernel/htc/msm8660
           EOF
+
 
       - name: Compile Android 8.1 Oreo Bootimage (Kernel + Ramdisk)
         run: |

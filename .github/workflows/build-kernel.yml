@@ -22,7 +22,7 @@ jobs:
         run: |
           set -o pipefail
           REPO_DIR="$PWD"
-          GCC_URL=$(printf 'https://%s/%s' 'https://googlesource.com' 'platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9')
+          GCC_URL=$(printf 'https://%s.%s/%s' 'android' 'googlesource.com' 'platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9')
           KRN_URL=$(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4')
           git clone --depth=1 -b oreo-release "$GCC_URL" /tmp/gcc49
           git clone --depth=1 "$KRN_URL" /tmp/senny_kernel

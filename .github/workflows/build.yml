@@ -72,6 +72,8 @@ jobs:
           sed -i 's/TARGET_CPU_VARIANT := scorpion/TARGET_CPU_VARIANT := krait/g; s/TARGET_CPU_VARIANT:=scorpion/TARGET_CPU_VARIANT := krait/g' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           sed -i 's/ADDITIONAL_BUILD_PROPERTIES/PRODUCT_PROPERTY_OVERRIDES/g' device/htc/pyramid/*.mk device/htc/msm8660-common/*.mk
           rm -rf device/htc/msm8660-common/camera device/htc/msm8660-common/liblights device/htc/msm8660-common/libsurfaceflinger_client
+          rm -f device/htc/pyramid/sepolicy/sysinit.te device/htc/msm8660-common/sepolicy/sysinit.te
+          sed -i '/sysinit/d' device/htc/pyramid/sepolicy/* device/htc/msm8660-common/sepolicy/* 2>/dev/null || true
           cp "$REPO_DIR/pyramid_2018_defconfig" kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
           sed -i 's/CONFIG_MSM_EBI_ERP=y/# CONFIG_MSM_EBI_ERP is not set/g; s/CONFIG_SND_SOC_MSM_DAI_Q6_HDMI=y/# CONFIG_SND_SOC_MSM_DAI_Q6_HDMI is not set/g; s/CONFIG_CPU_FREQ_GOV_ONDEMAND=y/# CONFIG_CPU_FREQ_GOV_ONDEMAND is not set/g' kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/htc/msm8660/kernel/timeconst.pl
@@ -92,7 +94,14 @@ jobs:
           export PATH=$JAVA_HOME/bin:$PATH
           source build/envsetup.sh
           lunch lineage_pyramid-userdebug
-          mka bootimage -j$(nproc --all) 2>&1 | tee /tmp/build.log || { grep -n -C 3 "error:" /tmp/build.log | tail -n 40; exit 1; }
+          if ! mka bootimage -j$(nproc --all) > /tmp/build.log 2>&1; then
+            echo "=== ERRORS ==="
+            grep -n -C 2 -E "error:|ERROR|Stop\.|FAILED:" /tmp/build.log | tail -n 40
+            echo "=== TAIL OF LOG ==="
+            tail -n 40 /tmp/build.log
+            exit 1
+          fi
+          tail -n 30 /tmp/build.log
 
       - name: Upload Compiled Oreo boot.img Artifact
         if: success()

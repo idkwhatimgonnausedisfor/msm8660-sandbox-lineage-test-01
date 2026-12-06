@@ -24,6 +24,7 @@ jobs:
           REPO_DIR="$PWD"
           git clone --depth=1 $(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4') /tmp/senny_kernel
           cd /tmp/senny_kernel
+          cp include/linux/compiler-gcc4.h include/linux/compiler-gcc11.h
           cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl
           sed -i '/cpufreq_ondemand.o/d' drivers/cpufreq/Makefile

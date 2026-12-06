@@ -76,24 +76,9 @@ jobs:
           sed -i '/sysinit/d; /debuggerd_exec/d' device/htc/pyramid/sepolicy/* device/htc/msm8660-common/sepolicy/* 2>/dev/null || true
           cp "$REPO_DIR/pyramid_2018_defconfig" kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/htc/msm8660/kernel/timeconst.pl
-          sed -i 's/sizeof(ltk)/16/g' kernel/htc/msm8660/net/bluetooth/hci_conn.c
           sed -i '/cpufreq_ondemand.o/d' kernel/htc/msm8660/drivers/cpufreq/Makefile
-          sed -i 's/-Werror$/-Wno-error/g; s/-Werror /-Wno-error /g' kernel/htc/msm8660/Makefile
-          python2 -c '
-          import os, re
-          for root, _, files in os.walk("kernel/htc/msm8660"):
-              if "Makefile" in files:
-                  mf = os.path.join(root, "Makefile")
-                  txt = open(mf).read()
-                  def chk(m):
-                      obj = m.group(1)
-                      if not os.path.exists(os.path.join(root, obj + ".c")) and not os.path.exists(os.path.join(root, obj + ".S")) and not os.path.isdir(os.path.join(root, obj)):
-                          return ""
-                      return m.group(0)
-                  new_txt = re.sub(r"^\s*obj-\$\([^)]+\)\s*\+=\s*([A-Za-z0-9_-]+)\.o\s*$", chk, txt, flags=re.M)
-                  if new_txt != txt:
-                      open(mf, "w").write(new_txt)
-          '
+          printf '\nKBUILD_CFLAGS += -Wno-error\n' >> kernel/htc/msm8660/Makefile
+          python2 -c 'import os, re; [open(os.path.join(r, "Makefile"), "w").write(re.sub(r"^\s*obj-\$\([^)]+\)\s*\+=\s*([A-Za-z0-9_-]+)\.o\s*$", lambda m: "" if not any(os.path.exists(os.path.join(r, m.group(1) + ext)) for ext in (".c", ".S", "")) else m.group(0), open(os.path.join(r, "Makefile")).read(), flags=re.M)) for r, _, f in os.walk("kernel/htc/msm8660") if "Makefile" in f]'
           sed -i '/TARGET_PREBUILT_KERNEL/d; /TARGET_KERNEL_CONFIG/d; /TARGET_KERNEL_SOURCE/d; /BOARD_KERNEL_IMAGE_NAME/d' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\nTARGET_KERNEL_CONFIG := pyramid_defconfig\nBOARD_KERNEL_IMAGE_NAME := zImage\n' >> device/htc/pyramid/BoardConfig.mk
 
@@ -110,9 +95,7 @@ jobs:
           lunch lineage_pyramid-userdebug
           if ! mka bootimage -j$(nproc --all) > /tmp/build.log 2>&1; then
             echo "=== ERRORS ==="
-            grep -n -C 2 -E "error:|ERROR|Stop\.|FAILED:" /tmp/build.log | tail -n 40
-            echo "=== TAIL OF LOG ==="
-            tail -n 40 /tmp/build.log
+            grep -n -C 4 -E "error:|ERROR|Error 1|Stop\.|FAILED:" /tmp/build.log | tail -n 50
             exit 1
           fi
           tail -n 30 /tmp/build.log

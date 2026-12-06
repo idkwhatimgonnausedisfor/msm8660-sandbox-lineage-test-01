@@ -36,7 +36,7 @@ jobs:
             echo "=== KERNEL ERRORS ==="
           if ! make -j$(nproc --all) O=/tmp/kobj ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- zImage > /tmp/kbuild.log 2>&1; then
             echo "=== KERNEL ERRORS ==="
-            tail -n 35 /tmp/kbuild.log
+            grep -n -C 4 "Error 1" /tmp/kbuild.log | tail -n 35
             exit 1
           fi
             exit 1

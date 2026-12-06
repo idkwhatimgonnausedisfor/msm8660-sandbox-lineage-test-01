@@ -19,8 +19,8 @@ jobs:
 
       - name: Clone Ivanich Kernel
         run: |
-          GH="https://github.com"
-          git clone --depth=1 "${GH}/ivanich/senny_kernel-3.4.git" kernel
+          URL=$(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4')
+          git clone --depth=1 "$URL" kernel
 
       - name: Patch & Compile zImage
         run: |

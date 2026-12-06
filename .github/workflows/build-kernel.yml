@@ -27,12 +27,13 @@ jobs:
           set -o pipefail
           REPO_DIR="$PWD"
           cd kernel
-          cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
+          ls -la
+          cp "$REPO_DIR/pyramid_2018_defconfig" .config
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl
           sed -i '/cpufreq_ondemand.o/d' drivers/cpufreq/Makefile
           printf '\nKBUILD_CFLAGS += -Wno-error\n' >> Makefile
           python2 -c 'import os, re; [open(os.path.join(r, "Makefile"), "w").write(re.sub(r"^\s*obj-\$\([^)]+\)\s*\+=\s*([A-Za-z0-9_-]+)\.o\s*$", lambda m: "" if not any(os.path.exists(os.path.join(r, m.group(1) + ext)) for ext in (".c", ".S", "")) else m.group(0), open(os.path.join(r, "Makefile")).read(), flags=re.M)) for r, _, f in os.walk(".") if "Makefile" in f]'
-          make ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- pyramid_defconfig
+          yes "" | make ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- oldconfig
           if ! make -j$(nproc --all) ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- zImage > /tmp/kbuild.log 2>&1; then
             echo "=== KERNEL ERRORS ==="
             grep -n -C 4 -E "error:|Error 1|Stop\." /tmp/kbuild.log | tail -n 40

@@ -71,8 +71,9 @@ jobs:
           sed -i 's/TARGET_CPU_VARIANT := scorpion/TARGET_CPU_VARIANT := krait/g; s/TARGET_CPU_VARIANT:=scorpion/TARGET_CPU_VARIANT := krait/g' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           sed -i 's/ADDITIONAL_BUILD_PROPERTIES/PRODUCT_PROPERTY_OVERRIDES/g' device/htc/pyramid/*.mk device/htc/msm8660-common/*.mk
           rm -rf device/htc/msm8660-common/camera device/htc/msm8660-common/liblights device/htc/msm8660-common/libsurfaceflinger_client
-          printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nBOARD_KERNEL_IMAGE_NAME := zImage\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\n' >> device/htc/msm8660-common/BoardConfigCommon.mk
-          printf '\nBOARD_KERNEL_IMAGE_NAME := zImage\n' >> device/htc/pyramid/BoardConfig.mk
+          cp "$REPO_DIR/pyramid_2018_defconfig" kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
+          sed -i '/TARGET_PREBUILT_KERNEL/d; /TARGET_KERNEL_CONFIG/d; /TARGET_KERNEL_SOURCE/d; /BOARD_KERNEL_IMAGE_NAME/d' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
+          printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\nTARGET_KERNEL_CONFIG := pyramid_defconfig\nBOARD_KERNEL_IMAGE_NAME := zImage\n' >> device/htc/pyramid/BoardConfig.mk
 
       - name: Compile Android 8.1 Oreo Bootimage (Kernel + Ramdisk)
         run: |

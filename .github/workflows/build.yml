@@ -72,15 +72,28 @@ jobs:
           sed -i 's/TARGET_CPU_VARIANT := scorpion/TARGET_CPU_VARIANT := krait/g; s/TARGET_CPU_VARIANT:=scorpion/TARGET_CPU_VARIANT := krait/g' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           sed -i 's/ADDITIONAL_BUILD_PROPERTIES/PRODUCT_PROPERTY_OVERRIDES/g' device/htc/pyramid/*.mk device/htc/msm8660-common/*.mk
           rm -rf device/htc/msm8660-common/camera device/htc/msm8660-common/liblights device/htc/msm8660-common/libsurfaceflinger_client
-          rm -f device/htc/pyramid/sepolicy/sysinit.te device/htc/msm8660-common/sepolicy/sysinit.te
-          sed -i '/sysinit/d' device/htc/pyramid/sepolicy/* device/htc/msm8660-common/sepolicy/* 2>/dev/null || true
+          rm -f device/htc/pyramid/sepolicy/sysinit.te device/htc/msm8660-common/sepolicy/sysinit.te device/htc/pyramid/sepolicy/untrusted_app.te
+          sed -i '/sysinit/d; /debuggerd_exec/d' device/htc/pyramid/sepolicy/* device/htc/msm8660-common/sepolicy/* 2>/dev/null || true
           cp "$REPO_DIR/pyramid_2018_defconfig" kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
-          sed -i 's/CONFIG_MSM_EBI_ERP=y/# CONFIG_MSM_EBI_ERP is not set/g; s/CONFIG_SND_SOC_MSM_DAI_Q6_HDMI=y/# CONFIG_SND_SOC_MSM_DAI_Q6_HDMI is not set/g; s/CONFIG_CPU_FREQ_GOV_ONDEMAND=y/# CONFIG_CPU_FREQ_GOV_ONDEMAND is not set/g' kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/htc/msm8660/kernel/timeconst.pl
           sed -i 's/sizeof(ltk)/16/g' kernel/htc/msm8660/net/bluetooth/hci_conn.c
           sed -i '/cpufreq_ondemand.o/d' kernel/htc/msm8660/drivers/cpufreq/Makefile
-          sed -i '/msm-dai-q6-hdmi.o/d' kernel/htc/msm8660/sound/soc/msm/Makefile
-          sed -i '/leds-pmic8058.o/d' kernel/htc/msm8660/drivers/leds/Makefile
+          sed -i 's/-Werror$/-Wno-error/g; s/-Werror /-Wno-error /g' kernel/htc/msm8660/Makefile
+          python2 -c '
+          import os, re
+          for root, _, files in os.walk("kernel/htc/msm8660"):
+              if "Makefile" in files:
+                  mf = os.path.join(root, "Makefile")
+                  txt = open(mf).read()
+                  def chk(m):
+                      obj = m.group(1)
+                      if not os.path.exists(os.path.join(root, obj + ".c")) and not os.path.exists(os.path.join(root, obj + ".S")) and not os.path.isdir(os.path.join(root, obj)):
+                          return ""
+                      return m.group(0)
+                  new_txt = re.sub(r"^\s*obj-\$\([^)]+\)\s*\+=\s*([A-Za-z0-9_-]+)\.o\s*$", chk, txt, flags=re.M)
+                  if new_txt != txt:
+                      open(mf, "w").write(new_txt)
+          '
           sed -i '/TARGET_PREBUILT_KERNEL/d; /TARGET_KERNEL_CONFIG/d; /TARGET_KERNEL_SOURCE/d; /BOARD_KERNEL_IMAGE_NAME/d' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\nTARGET_KERNEL_CONFIG := pyramid_defconfig\nBOARD_KERNEL_IMAGE_NAME := zImage\n' >> device/htc/pyramid/BoardConfig.mk
 

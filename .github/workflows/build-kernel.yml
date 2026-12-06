@@ -17,16 +17,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential flex gcc-arm-linux-gnueabi libncurses5-dev libssl-dev lzop python2 unzip
 
-      - name: Clone Ivanich Kernel
-        run: |
-          URL=$(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4')
-          git clone --depth=1 "$URL" kernel
-
-      - name: Patch & Compile zImage
+      - name: Clone & Compile Ivanich Kernel
         run: |
           set -o pipefail
           REPO_DIR="$PWD"
-          cd kernel
+          git clone --depth=1 $(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4') /tmp/senny_kernel
+          cd /tmp/senny_kernel
           ls -la
           cp "$REPO_DIR/pyramid_2018_defconfig" .config
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl
@@ -46,4 +42,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pyramid-linux34-zImage
-          path: kernel/arch/arm/boot/zImage
+          path: /tmp/senny_kernel/arch/arm/boot/zImage

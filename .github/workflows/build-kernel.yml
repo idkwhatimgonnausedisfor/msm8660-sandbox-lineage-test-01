@@ -22,23 +22,19 @@ jobs:
         run: |
           set -o pipefail
           REPO_DIR="$PWD"
+          git clone --depth=1 -b oreo-release https://googlesource.com /tmp/gcc49
           git clone --depth=1 $(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4') /tmp/senny_kernel
           cd /tmp/senny_kernel
-          cp include/linux/compiler-gcc4.h include/linux/compiler-gcc11.h
           cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl
           sed -i '/cpufreq_ondemand.o/d' drivers/cpufreq/Makefile
           printf '#!/usr/bin/env python2\nimport os, sys\nos.execvp(sys.argv[1], sys.argv[1:])\n' > scripts/gcc-wrapper.py
           python2 -c 'import os, re; [open(os.path.join(r, "Makefile"), "w").write(re.sub(r"^\s*obj-\$\([^)]+\)\s*\+=\s*([A-Za-z0-9_-]+)\.o\s*$", lambda m: "" if not any(os.path.exists(os.path.join(r, m.group(1) + ext)) for ext in (".c", ".S", "")) else m.group(0), open(os.path.join(r, "Makefile")).read(), flags=re.M)) for sub in ("drivers", "sound", "arch/arm/mach-msm") for r, _, f in os.walk(sub) if "Makefile" in f]'
           mkdir -p /tmp/kobj
-          make O=/tmp/kobj ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- pyramid_defconfig
-          if ! make -j$(nproc --all) O=/tmp/kobj ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- zImage > /tmp/kbuild.log 2>&1; then
-            echo "=== KERNEL ERRORS ==="
-          if ! make -j$(nproc --all) O=/tmp/kobj ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- zImage > /tmp/kbuild.log 2>&1; then
+          make O=/tmp/kobj ARCH=arm CROSS_COMPILE=/tmp/gcc49/bin/arm-linux-androideabi- pyramid_defconfig
+          if ! make -j$(nproc --all) O=/tmp/kobj ARCH=arm CROSS_COMPILE=/tmp/gcc49/bin/arm-linux-androideabi- zImage > /tmp/kbuild.log 2>&1; then
             echo "=== KERNEL ERRORS ==="
             grep -n -C 4 "Error 1" /tmp/kbuild.log | tail -n 35
-            exit 1
-          fi
             exit 1
           fi
           ls -lh /tmp/kobj/arch/arm/boot/zImage

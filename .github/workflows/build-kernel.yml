@@ -25,26 +25,32 @@ jobs:
           GCC_URL=$(printf 'https://%s.%s/%s' 'android' 'googlesource.com' 'platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9')
           KRN_URL=$(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4')
           git clone --depth=1 -b oreo-release "$GCC_URL" /tmp/gcc49
-          git clone --depth=1 "$KRN_URL" /tmp/senny_kernel
+          git clone --depth=1 --no-single-branch "$KRN_URL" /tmp/senny_kernel
           cd /tmp/senny_kernel
-          cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
-          sed -i 's/CONFIG_FB_MSM_HDMI_MSM_PANEL=y/# CONFIG_FB_MSM_HDMI_MSM_PANEL is not set/g' arch/arm/configs/pyramid_defconfig
-          sed -i '/config FB_MSM_HDMI_MSM_PANEL/,/^config / s/default y/default n/g' drivers/video/msm/Kconfig
+          echo "=== KERNEL BRANCHES ==="
+          git branch -a
+          echo "=== DEFCONFIGS ==="
+          ls -la arch/arm/configs/
+          for br in cm-14.1 lineage-15.1 n-7.1 cm-13.0 m-6.0; do
+            if git rev-parse --verify "origin/$br" >/dev/null 2>&1; then
+              echo "Switching to branch $br"
+              git checkout -f "$br"
+              break
+            fi
+          done
+          ls -la arch/arm/configs/
+          if [ -f arch/arm/configs/cyanogenmod_pyramid_defconfig ]; then
+            cp arch/arm/configs/cyanogenmod_pyramid_defconfig arch/arm/configs/pyramid_defconfig
+          elif [ ! -f arch/arm/configs/pyramid_defconfig ]; then
+            cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
+          fi
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl
-          sed -i '/cpufreq_ondemand.o/d' drivers/cpufreq/Makefile
-          sed -i '/ebi_erp.o/d' arch/arm/mach-msm/Makefile
-          sed -i '/msm-dai-q6-hdmi.o/d' sound/soc/msm/Makefile
-          sed -i '/leds-pmic8058.o/d' drivers/leds/Makefile
-          sed -i '/cable_detect_8xxx.o/d' drivers/misc/Makefile
-          sed -i '/qcache/d' drivers/staging/Makefile
           printf '#!/usr/bin/env python2\nimport os, sys\nos.execvp(sys.argv[1], sys.argv[1:])\n' > scripts/gcc-wrapper.py
           mkdir -p /tmp/kobj
           make O=/tmp/kobj ARCH=arm CROSS_COMPILE=/tmp/gcc49/bin/arm-linux-androideabi- pyramid_defconfig
           if ! make -j$(nproc --all) O=/tmp/kobj ARCH=arm CROSS_COMPILE=/tmp/gcc49/bin/arm-linux-androideabi- zImage > /tmp/kbuild.log 2>&1; then
             echo "=== KERNEL ERRORS ==="
             grep -n -C 2 -E "No rule to make target|error:|Error 1" /tmp/kbuild.log | tail -n 35
-            echo "=== TAIL ==="
-            tail -n 20 /tmp/kbuild.log
             exit 1
           fi
           ls -lh /tmp/kobj/arch/arm/boot/zImage

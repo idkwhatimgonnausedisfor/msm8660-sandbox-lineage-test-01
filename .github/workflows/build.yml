@@ -62,27 +62,12 @@ jobs:
             printf '    vendor/htc/pyramid/pyramid-vendor.mk:system/etc/vendor-manifest.txt\n' >> vendor/htc/pyramid/pyramid-vendor.mk
             touch vendor/htc/pyramid/BoardConfigVendor.mk
           fi
-          rm -f device/htc/pyramid/lineage.mk device/htc/pyramid/cm.mk
-          printf 'PRODUCT_MAKEFILES := $(LOCAL_DIR)/lineage_pyramid.mk\n' > device/htc/pyramid/AndroidProducts.mk
-          printf 'add_lunch_combo lineage_pyramid-userdebug\n' > device/htc/pyramid/vendorsetup.sh
-          cat << 'EOF' > device/htc/pyramid/lineage_pyramid.mk
-          $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
-          $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
-          $(call inherit-product, device/htc/pyramid/device_pyramid.mk)
-
-          PRODUCT_DEVICE := pyramid
-          PRODUCT_NAME := lineage_pyramid
-          PRODUCT_BRAND := htc
-          PRODUCT_MODEL := Sensation
-          PRODUCT_MANUFACTURER := HTC
-          PRODUCT_RELEASE_NAME := pyramid
-          TARGET_SCREEN_HEIGHT := 960
-          TARGET_SCREEN_WIDTH := 540
-          TARGET_BOOTANIMATION_HALF_RES := true
-          EOF
-          sed -i 's/^          //' device/htc/pyramid/lineage_pyramid.mk
-          find vendor/lineage -name "AndroidProducts.mk" -exec sh -c 'cp device/htc/pyramid/lineage_pyramid.mk "$(dirname "$1")/" && printf "\nPRODUCT_MAKEFILES += \$(LOCAL_DIR)/lineage_pyramid.mk\n" >> "$1"' _ {} \;
+          if [ -f device/htc/pyramid/cm.mk ] && [ ! -f device/htc/pyramid/lineage.mk ]; then
+            mv device/htc/pyramid/cm.mk device/htc/pyramid/lineage.mk
+          fi
+          sed -i 's/cm_pyramid/lineage_pyramid/g; s|vendor/cm/|vendor/lineage/|g' device/htc/pyramid/lineage.mk
           sed -i 's|vendor/cm/|vendor/lineage/|g' device/htc/msm8660-common/msm8660.mk
+          printf 'add_lunch_combo lineage_pyramid-userdebug\n' > device/htc/pyramid/vendorsetup.sh
           printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nBOARD_KERNEL_IMAGE_NAME := zImage\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\n' >> device/htc/msm8660-common/BoardConfigCommon.mk
 
       - name: Compile Android 8.1 Oreo Bootimage (Kernel + Ramdisk)
@@ -90,8 +75,6 @@ jobs:
           cd ~/android/lineage
           export LC_ALL=C
           export USE_CCACHE=1
-          sed -n '170,225p' build/core/product_config.mk
-          find device vendor build -maxdepth 4 -name "AndroidProducts.mk"
           source build/envsetup.sh
           lunch lineage_pyramid-userdebug
           mka bootimage -j$(nproc --all)

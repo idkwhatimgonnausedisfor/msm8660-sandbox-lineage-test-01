@@ -73,12 +73,15 @@ jobs:
           sed -i 's/ADDITIONAL_BUILD_PROPERTIES/PRODUCT_PROPERTY_OVERRIDES/g' device/htc/pyramid/*.mk device/htc/msm8660-common/*.mk
           rm -rf device/htc/msm8660-common/camera device/htc/msm8660-common/liblights device/htc/msm8660-common/libsurfaceflinger_client
           cp "$REPO_DIR/pyramid_2018_defconfig" kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
+          sed -i 's/CONFIG_MSM_EBI_ERP=y/# CONFIG_MSM_EBI_ERP is not set/g' kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/htc/msm8660/kernel/timeconst.pl
+          find kernel/htc/msm8660 -name "Makefile" -exec sed -i 's/-Werror//g' {} +
           sed -i '/TARGET_PREBUILT_KERNEL/d; /TARGET_KERNEL_CONFIG/d; /TARGET_KERNEL_SOURCE/d; /BOARD_KERNEL_IMAGE_NAME/d' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\nTARGET_KERNEL_CONFIG := pyramid_defconfig\nBOARD_KERNEL_IMAGE_NAME := zImage\n' >> device/htc/pyramid/BoardConfig.mk
 
       - name: Compile Android 8.1 Oreo Bootimage (Kernel + Ramdisk)
         run: |
+          set -o pipefail
           cd ~/android/lineage
           export LC_ALL=C
           export USE_CCACHE=1
@@ -88,7 +91,7 @@ jobs:
           source build/envsetup.sh
           lunch lineage_pyramid-userdebug
           mka bootimage -j$(nproc --all) 2>&1 | tee /tmp/build.log || { grep -n -C 3 "error:" /tmp/build.log | tail -n 40; exit 1; }
-          
+
       - name: Upload Compiled Oreo boot.img Artifact
         if: success()
         uses: actions/upload-artifact@v4

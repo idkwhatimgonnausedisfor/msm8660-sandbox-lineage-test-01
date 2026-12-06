@@ -34,6 +34,7 @@ jobs:
           sed -i '/msm-dai-q6-hdmi.o/d' sound/soc/msm/Makefile
           sed -i '/leds-pmic8058.o/d' drivers/leds/Makefile
           sed -i '/cable_detect_8xxx.o/d' drivers/misc/Makefile
+          sed -i '/qcache/d' drivers/staging/Makefile
           printf '#!/usr/bin/env python2\nimport os, sys\nos.execvp(sys.argv[1], sys.argv[1:])\n' > scripts/gcc-wrapper.py
           mkdir -p /tmp/kobj
           make O=/tmp/kobj ARCH=arm CROSS_COMPILE=/tmp/gcc49/bin/arm-linux-androideabi- pyramid_defconfig

@@ -15,7 +15,7 @@ jobs:
       - name: Install kernel build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential flex libncurses5-dev libssl-dev lzop python2 unzip
+          sudo apt-get install -y bc bison build-essential flex gcc-arm-linux-gnueabi libncurses5-dev libssl-dev lzop python2 unzip
 
       - name: Clone Ivanich Kernel & Android ARM GCC 4.9 Toolchain
         run: |

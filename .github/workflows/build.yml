@@ -90,9 +90,8 @@ jobs:
           cd ~/android/lineage
           export LC_ALL=C
           export USE_CCACHE=1
-          sed -n '220,250p' build/core/product_config.mk
-          ls -la vendor/htc/pyramid/
-          cat device/htc/pyramid/device_pyramid.mk
+          sed -n '170,225p' build/core/product_config.mk
+          find device vendor build -maxdepth 4 -name "AndroidProducts.mk"
           source build/envsetup.sh
           lunch lineage_pyramid-userdebug
           mka bootimage -j$(nproc --all)

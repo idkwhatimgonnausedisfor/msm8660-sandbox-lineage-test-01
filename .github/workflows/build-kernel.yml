@@ -34,7 +34,11 @@ jobs:
           make O=/tmp/kobj ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- pyramid_defconfig
           if ! make -j$(nproc --all) O=/tmp/kobj ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- zImage > /tmp/kbuild.log 2>&1; then
             echo "=== KERNEL ERRORS ==="
-            grep -n -C 4 -E "error:|Error 1|Stop\." /tmp/kbuild.log | tail -n 40
+          if ! make -j$(nproc --all) O=/tmp/kobj ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- zImage > /tmp/kbuild.log 2>&1; then
+            echo "=== KERNEL ERRORS ==="
+            tail -n 35 /tmp/kbuild.log
+            exit 1
+          fi
             exit 1
           fi
           ls -lh /tmp/kobj/arch/arm/boot/zImage

@@ -28,6 +28,8 @@ jobs:
           git clone --depth=1 "$KRN_URL" /tmp/senny_kernel
           cd /tmp/senny_kernel
           cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
+          sed -i 's/CONFIG_FB_MSM_HDMI_MSM_PANEL=y/# CONFIG_FB_MSM_HDMI_MSM_PANEL is not set/g' arch/arm/configs/pyramid_defconfig
+          sed -i '/config FB_MSM_HDMI_MSM_PANEL/,/^config / s/default y/default n/g' drivers/video/msm/Kconfig
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl
           sed -i '/cpufreq_ondemand.o/d' drivers/cpufreq/Makefile
           sed -i '/ebi_erp.o/d' arch/arm/mach-msm/Makefile

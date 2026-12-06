@@ -68,6 +68,7 @@ jobs:
           sed -i 's/cm_pyramid/lineage_pyramid/g; s|vendor/cm/|vendor/lineage/|g' device/htc/pyramid/lineage.mk
           sed -i 's|vendor/cm/|vendor/lineage/|g' device/htc/msm8660-common/msm8660.mk
           printf 'add_lunch_combo lineage_pyramid-userdebug\n' > device/htc/pyramid/vendorsetup.sh
+          sed -i 's/TARGET_CPU_VARIANT := scorpion/TARGET_CPU_VARIANT := krait/g; s/TARGET_CPU_VARIANT:=scorpion/TARGET_CPU_VARIANT := krait/g' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nBOARD_KERNEL_IMAGE_NAME := zImage\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\n' >> device/htc/msm8660-common/BoardConfigCommon.mk
 
       - name: Compile Android 8.1 Oreo Bootimage (Kernel + Ramdisk)

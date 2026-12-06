@@ -87,8 +87,8 @@ jobs:
           export PATH=$JAVA_HOME/bin:$PATH
           source build/envsetup.sh
           lunch lineage_pyramid-userdebug
-          mka bootimage -j$(nproc --all)
-
+          mka bootimage -j$(nproc --all) 2>&1 | tee /tmp/build.log || { grep -n -C 3 "error:" /tmp/build.log | tail -n 40; exit 1; }
+          
       - name: Upload Compiled Oreo boot.img Artifact
         if: success()
         uses: actions/upload-artifact@v4

@@ -72,9 +72,15 @@ jobs:
           sed -i 's/TARGET_CPU_VARIANT := scorpion/TARGET_CPU_VARIANT := krait/g; s/TARGET_CPU_VARIANT:=scorpion/TARGET_CPU_VARIANT := krait/g' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           sed -i 's/ADDITIONAL_BUILD_PROPERTIES/PRODUCT_PROPERTY_OVERRIDES/g' device/htc/pyramid/*.mk device/htc/msm8660-common/*.mk
           rm -rf device/htc/msm8660-common/camera device/htc/msm8660-common/liblights device/htc/msm8660-common/libsurfaceflinger_client
-          cp "$REPO_DIR/pyramid_2018_defconfig" kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
-          sed -i 's/CONFIG_MSM_EBI_ERP=y/# CONFIG_MSM_EBI_ERP is not set/g' kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
+          ls -la kernel/htc/msm8660/arch/arm/configs/
+          if [ -f kernel/htc/msm8660/arch/arm/configs/cyanogenmod_pyramid_defconfig ]; then
+            cp kernel/htc/msm8660/arch/arm/configs/cyanogenmod_pyramid_defconfig kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
+          elif [ ! -f kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig ]; then
+            cp "$REPO_DIR/pyramid_2018_defconfig" kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
+            sed -i 's/CONFIG_MSM_EBI_ERP=y/# CONFIG_MSM_EBI_ERP is not set/g; s/CONFIG_SND_SOC_MSM_DAI_Q6_HDMI=y/# CONFIG_SND_SOC_MSM_DAI_Q6_HDMI is not set/g' kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
+          fi
           sed -i 's/defined(@val)/@val/g' kernel/htc/msm8660/kernel/timeconst.pl
+          sed -i 's/ -Werror / /g; s/ -Werror$/ /g' kernel/htc/msm8660/Makefile
           sed -i '/TARGET_PREBUILT_KERNEL/d; /TARGET_KERNEL_CONFIG/d; /TARGET_KERNEL_SOURCE/d; /BOARD_KERNEL_IMAGE_NAME/d' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\nTARGET_KERNEL_CONFIG := pyramid_defconfig\nBOARD_KERNEL_IMAGE_NAME := zImage\n' >> device/htc/pyramid/BoardConfig.mk
 

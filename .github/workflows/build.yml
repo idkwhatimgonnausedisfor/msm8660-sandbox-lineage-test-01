@@ -75,7 +75,6 @@ jobs:
           cp "$REPO_DIR/pyramid_2018_defconfig" kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
           sed -i 's/CONFIG_MSM_EBI_ERP=y/# CONFIG_MSM_EBI_ERP is not set/g' kernel/htc/msm8660/arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/htc/msm8660/kernel/timeconst.pl
-          find kernel/htc/msm8660 -name "Makefile" -exec sed -i 's/-Werror\b//g' {} +
           sed -i '/TARGET_PREBUILT_KERNEL/d; /TARGET_KERNEL_CONFIG/d; /TARGET_KERNEL_SOURCE/d; /BOARD_KERNEL_IMAGE_NAME/d' device/htc/msm8660-common/BoardConfigCommon.mk device/htc/pyramid/BoardConfig.mk
           printf '\nPRODUCT_FULL_TREBLE_OVERRIDE := false\nTARGET_USES_NON_TREBLE := true\nTARGET_KERNEL_SOURCE := kernel/htc/msm8660\nTARGET_KERNEL_CONFIG := pyramid_defconfig\nBOARD_KERNEL_IMAGE_NAME := zImage\n' >> device/htc/pyramid/BoardConfig.mk
 

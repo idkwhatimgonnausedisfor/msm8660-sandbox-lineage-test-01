@@ -22,8 +22,10 @@ jobs:
         run: |
           set -o pipefail
           REPO_DIR="$PWD"
-          git clone --depth=1 -b oreo-release https://googlesource.com /tmp/gcc49
-          git clone --depth=1 $(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4') /tmp/senny_kernel
+          GCC_URL=$(printf 'https://%s/%s' 'https://googlesource.com' 'platform/prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9')
+          KRN_URL=$(printf 'https://%s/%s/%s.git' 'github.com' 'ivanich' 'senny_kernel-3.4')
+          git clone --depth=1 -b oreo-release "$GCC_URL" /tmp/gcc49
+          git clone --depth=1 "$KRN_URL" /tmp/senny_kernel
           cd /tmp/senny_kernel
           cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl

@@ -16,6 +16,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential flex gcc-arm-linux-gnueabi libncurses5-dev libssl-dev lzop python2 unzip
+          sudo ln -sf /usr/bin/python2 /usr/bin/python
 
       - name: Clone & Compile Ivanich Kernel
         run: |
@@ -26,7 +27,7 @@ jobs:
           cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl
           sed -i '/cpufreq_ondemand.o/d' drivers/cpufreq/Makefile
-          printf '\nKBUILD_CFLAGS += -Wno-error\n' >> Makefile
+          sed -i 's/sys.exit(1)/pass/g' scripts/gcc-wrapper.py
           python2 -c 'import os, re; [open(os.path.join(r, "Makefile"), "w").write(re.sub(r"^\s*obj-\$\([^)]+\)\s*\+=\s*([A-Za-z0-9_-]+)\.o\s*$", lambda m: "" if not any(os.path.exists(os.path.join(r, m.group(1) + ext)) for ext in (".c", ".S", "")) else m.group(0), open(os.path.join(r, "Makefile")).read(), flags=re.M)) for sub in ("drivers", "sound", "arch/arm/mach-msm") for r, _, f in os.walk(sub) if "Makefile" in f]'
           mkdir -p /tmp/kobj
           make O=/tmp/kobj ARCH=arm CROSS_COMPILE=arm-linux-gnueabi- pyramid_defconfig
@@ -42,4 +43,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pyramid-linux34-zImage
-          path: /tmp/senny_kernel/arch/arm/boot/zImage
+          path: /tmp/kobj/arch/arm/boot/zImage

@@ -15,7 +15,7 @@ jobs:
       - name: Install kernel build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential flex gcc-arm-linux-gnueabi libncurses5-dev libssl-dev lzop python2 unzip
+          sudo apt-get install -y bc bison build-essential flex libncurses5-dev libssl-dev lzop python2 unzip
           sudo ln -sf /usr/bin/python2 /usr/bin/python
 
       - name: Clone & Compile Ivanich Kernel
@@ -30,16 +30,18 @@ jobs:
           cp "$REPO_DIR/pyramid_2018_defconfig" arch/arm/configs/pyramid_defconfig
           sed -i 's/defined(@val)/@val/g' kernel/timeconst.pl
           sed -i '/cpufreq_ondemand.o/d' drivers/cpufreq/Makefile
-          printf '#!/usr/bin/env python2\nimport os, sys\nos.execvp(sys.argv[1], sys.argv[1:])\n' > scripts/gcc-wrapper.py
           sed -i '/ebi_erp.o/d' arch/arm/mach-msm/Makefile
           sed -i '/msm-dai-q6-hdmi.o/d' sound/soc/msm/Makefile
           sed -i '/leds-pmic8058.o/d' drivers/leds/Makefile
           sed -i '/cable_detect_8xxx.o/d' drivers/misc/Makefile
+          printf '#!/usr/bin/env python2\nimport os, sys\nos.execvp(sys.argv[1], sys.argv[1:])\n' > scripts/gcc-wrapper.py
           mkdir -p /tmp/kobj
           make O=/tmp/kobj ARCH=arm CROSS_COMPILE=/tmp/gcc49/bin/arm-linux-androideabi- pyramid_defconfig
           if ! make -j$(nproc --all) O=/tmp/kobj ARCH=arm CROSS_COMPILE=/tmp/gcc49/bin/arm-linux-androideabi- zImage > /tmp/kbuild.log 2>&1; then
             echo "=== KERNEL ERRORS ==="
-            grep -n -C 4 "Error 1" /tmp/kbuild.log | tail -n 35
+            grep -n -C 2 -E "No rule to make target|error:|Error 1" /tmp/kbuild.log | tail -n 35
+            echo "=== TAIL ==="
+            tail -n 20 /tmp/kbuild.log
             exit 1
           fi
           ls -lh /tmp/kobj/arch/arm/boot/zImage
